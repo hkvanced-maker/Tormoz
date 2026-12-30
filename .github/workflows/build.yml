@@ -1,1 +1,29 @@
+name: build APK
 
+on:
+  push:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+
+      - name: Build
+        run: |
+          if [ -f tormoz.zip ]; then unzip -oq tormoz.zip; fi
+          settings="$(find . -name settings.gradle | head -1)"
+          cd "$(dirname "$settings")"
+          wget -q https://services.gradle.org/distributions/gradle-8.7-bin.zip -O /tmp/gradle.zip
+          unzip -q /tmp/gradle.zip -d /tmp
+          JAVA_HOME="$JAVA_HOME_17_X64" /tmp/gradle-8.7/bin/gradle --no-daemon assembleDebug
+          cp app/build/outputs/apk/debug/app-debug.apk "$GITHUB_WORKSPACE/tormoz.apk"
+
+      - name: Publish the APK under Releases
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "build-${{ github.run_number }}" tormoz.apk --title "Tormoz build ${{ github.run_number }}" --notes "APK"
