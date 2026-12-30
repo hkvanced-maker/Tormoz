@@ -27,3 +27,4 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: gh release create "build-${{ github.run_number }}" tormoz.apk --title "Tormoz build ${{ github.run_number }}" --notes "APK"
+# aaa
